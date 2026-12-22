@@ -132,6 +132,29 @@
   setInterval(keep, 1000);
   addEventListener('pagehide', keep);
 
+  /* cổng chào: một lần chạm mở quà để nhạc có tiếng phát ngay (trình duyệt không cho tự phát có tiếng khi chưa chạm) */
+  const enter = (withMusic) => {
+    try { sessionStorage.setItem('xmenter', '1'); } catch (e) {}
+    if (withMusic) { want = true; localStorage.setItem('xm', 'on'); play(); }
+    else { want = false; localStorage.setItem('xm', 'off'); }
+  };
+  const buildGate = () => {
+    const g = document.createElement('div');
+    g.className = 'gate';
+    g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'Chào mừng');
+    g.innerHTML = '<div class="gate__in"><p class="gate__kick">We wish you a</p><p class="gate__h">Merry Christmas</p><p class="gate__sub">Phạm Văn Đam · Digital Portfolio</p>'
+      + '<button type="button" class="pill pill--light gate__go">Mở quà &amp; bật nhạc</button>'
+      + '<button type="button" class="gate__skip">Vào web, không bật nhạc</button></div>';
+    document.body.appendChild(g);
+    document.documentElement.classList.add('is-gated');
+    const close = () => { g.classList.add('is-out'); document.documentElement.classList.remove('is-gated'); setTimeout(() => g.remove(), 700); };
+    g.querySelector('.gate__go').addEventListener('click', () => { enter(true); close(); });
+    g.querySelector('.gate__skip').addEventListener('click', () => { enter(false); close(); });
+    g.querySelector('.gate__go').focus({ preventScroll: true });
+  };
+  const alreadyIn = (() => { try { return sessionStorage.getItem('xmenter') === '1'; } catch (e) { return false; } })();
+  if (location.protocol !== 'file:' && !alreadyIn && localStorage.getItem('xm') !== 'off') buildGate();
+
   if (location.protocol === 'file:') { fail(); return; }
   window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player('ytp', {

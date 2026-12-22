@@ -277,3 +277,17 @@ html.has-cur, html.has-cur * { cursor: none !important; }
 .stage2d__r .santa2d { height: 42%; margin-right: -1.2rem; position: relative; z-index: 1; }
 .stage2d__r .gifts2d { height: 23%; margin-right: 0; max-width: none; }
 @media (max-width: 62rem) { .stage2d__r { height: 100%; max-width: 44%; } .stage2d__r .deer2d { display: none; } .stage2d__r .santa2d { height: 56%; } .stage2d__r .gifts2d { height: 30%; } }
+
+/* ===== cổng chào: chạm để mở quà + bật nhạc ===== */
+.gate { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; text-align: center; padding: 1.5rem; background: radial-gradient(60% 50% at 50% 38%, #1d4f8f 0%, #0b2355 55%, #061231 100%); transition: opacity .7s ease, visibility .7s; }
+.gate::before { content: ""; position: absolute; inset: 0; background: url(../assets/img/stars.svg) center / cover; opacity: .8; pointer-events: none; }
+.gate.is-out { opacity: 0; visibility: hidden; pointer-events: none; }
+html.is-gated { overflow: hidden; }
+.gate__in { position: relative; display: grid; justify-items: center; gap: .6rem; }
+.gate__kick { font-size: .64rem; font-weight: 500; letter-spacing: .5em; text-transform: uppercase; color: #cfd9e6; padding-left: .5em; }
+.gate__h { font: 400 clamp(3.4rem, 1.4rem + 9vw, 8rem)/1.08 var(--script); color: #fff; text-shadow: 0 0 2rem rgba(0, 0, 0, .45); }
+.gate__sub { font-size: .66rem; letter-spacing: .34em; text-transform: uppercase; color: #b9c8da; padding-left: .34em; margin-bottom: 1.2rem; }
+.gate__go { min-height: 3.2rem; padding-inline: 2rem; font-size: .72rem; animation: gatepulse 2s ease-in-out infinite; }
+@keyframes gatepulse { 50% { box-shadow: 0 0 0 .7rem rgba(255, 255, 255, .14); } }
+.gate__skip { margin-top: .6rem; background: none; border: 0; color: #9fb2c8; font: 500 .66rem/1.2 var(--sans); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; padding: .7rem 1rem; text-decoration: underline; text-underline-offset: .35em; }
+.gate__skip:hover { color: #fff; }
