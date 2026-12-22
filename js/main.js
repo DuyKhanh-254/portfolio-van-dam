@@ -58,7 +58,7 @@
     if (!a || a.target === '_blank' || a.hasAttribute('download')) return null;
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || location.protocol === 'file:') return null;
-    if (!/(^|\/)(index|du-an|tong-ket)\.html$|\/$/.test(u.pathname)) return null;
+    if (!/(^|\/)(index|gioi-thieu|du-an|tong-ket)\.html$|\/$/.test(u.pathname)) return null;
     return u;
   };
   const swap = async (u, push) => {
@@ -89,20 +89,21 @@
   const warm = (e) => { const u = isPage(e.target.closest && e.target.closest('a[href]')); if (u && u.pathname !== location.pathname) getPage(u).catch(() => {}); };
   document.addEventListener('pointerover', warm, { passive: true });
   document.addEventListener('touchstart', warm, { passive: true });
-  if (location.protocol !== 'file:') (window.requestIdleCallback || setTimeout)(() => ['index.html', 'du-an.html', 'tong-ket.html'].forEach((f) => { const u = new URL(f, location.href); if (u.pathname !== location.pathname) getPage(u).catch(() => {}); }));
+  if (location.protocol !== 'file:') (window.requestIdleCallback || setTimeout)(() => ['index.html', 'gioi-thieu.html', 'du-an.html', 'tong-ket.html'].forEach((f) => { const u = new URL(f, location.href); if (u.pathname !== location.pathname) getPage(u).catch(() => {}); }));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ===== tuyết rơi ===== */
   const cv = document.getElementById('snow');
-  if (cv && !reduce) {
+  if (cv) {
     const ctx = cv.getContext('2d');
+    const K = reduce ? 0.5 : 1;                 // giảm chuyển động: tuyết ít hơn và rơi chậm hơn nhưng vẫn rơi
     let w = 0, h = 0, flakes = [], raf = 0;
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = innerWidth; h = innerHeight;
       cv.width = w * dpr; cv.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.round(Math.min(130, Math.max(45, w / 11)));
+      const n = Math.round(Math.min(130, Math.max(45, w / 11)) * (reduce ? 0.6 : 1));
       flakes = Array.from({ length: n }, () => mk(true));
     };
     const mk = (anywhere) => ({
@@ -113,8 +114,9 @@
     });
     const tick = () => {
       ctx.clearRect(0, 0, w, h);
+      if (document.documentElement.classList.contains('no-snow')) { raf = requestAnimationFrame(tick); return; }
       for (const f of flakes) {
-        f.s += 0.012; f.y += f.v; f.x += Math.sin(f.s) * f.sw;
+        f.s += 0.012 * K; f.y += f.v * K; f.x += Math.sin(f.s) * f.sw * K;
         if (f.y > h + 8 || f.x < -12 || f.x > w + 12) Object.assign(f, mk(false), { x: Math.random() * w });
         ctx.beginPath();
         ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
@@ -127,7 +129,7 @@
     size(); tick();
     addEventListener('resize', size);
     document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
-  } else if (cv) { cv.remove(); }
+  }
 
   /* ===== nhạc nền Giáng sinh (YouTube nhúng, nhớ vị trí khi chuyển trang) ===== */
   const VID = 'cTCAR86p5fM';
@@ -298,7 +300,7 @@
 
 /* ===== lớp sau: bông tuyết lớn mờ + tinh thể băng rơi chậm (tạo chiều sâu) ===== */
 (() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = document.createElement('canvas');
   cv.id = 'snowb'; cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
@@ -314,7 +316,7 @@
   const size = () => {
     const d = Math.min(devicePixelRatio || 1, 2);
     w = innerWidth; h = innerHeight; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
-    const n = Math.round(Math.min(46, Math.max(16, w / 34)));
+    const n = Math.round(Math.min(46, Math.max(16, w / 34)) * (RM ? 0.6 : 1));
     items = Array.from({ length: n }, () => mk(true));
   };
   const crystal = (p) => {
@@ -334,8 +336,10 @@
   };
   const tick = () => {
     c.clearRect(0, 0, w, h);
+    if (document.documentElement.classList.contains('no-snow')) { raf = requestAnimationFrame(tick); return; }
+    const K = RM ? 0.5 : 1;
     for (const p of items) {
-      p.s += 0.006; p.y += p.v; p.x += Math.sin(p.s) * p.sw; p.rot += p.vr;
+      p.s += 0.006 * K; p.y += p.v * K; p.x += Math.sin(p.s) * p.sw * K; p.rot += p.vr * K;
       if (p.y > h + 24 || p.x < -30 || p.x > w + 30) Object.assign(p, mk(false));
       if (p.crystal) crystal(p);
       else { c.beginPath(); c.fillStyle = 'rgba(210,230,255,' + p.a + ')'; c.shadowColor = 'rgba(160,205,255,.8)'; c.shadowBlur = p.r * 2.2; c.arc(p.x, p.y, p.r, 0, 6.283); c.fill(); }
@@ -345,4 +349,17 @@
   size(); tick();
   addEventListener('resize', size);
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
+})();
+
+
+/* ===== nút bật/tắt tuyết ===== */
+(() => {
+  const root = document.documentElement;
+  if (localStorage.getItem('snowoff') === '1') root.classList.add('no-snow');
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'snowbtn';
+  const paint = () => { const off = root.classList.contains('no-snow'); b.setAttribute('aria-pressed', String(!off)); b.setAttribute('aria-label', off ? 'Bật tuyết rơi' : 'Tắt tuyết rơi'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#x-flake"/></svg><span>Tuyết ' + (off ? 'tắt' : 'bật') + '</span>'; };
+  b.addEventListener('click', () => { root.classList.toggle('no-snow'); localStorage.setItem('snowoff', root.classList.contains('no-snow') ? '1' : '0'); paint(); });
+  paint();
+  document.body.appendChild(b);
 })();
