@@ -245,3 +245,55 @@
     if (cur && !reduce) { cur.classList.remove('is-down'); void cur.offsetWidth; cur.classList.add('is-down'); }
   }, { passive: true });
 })();
+
+
+/* ===== lớp sau: bông tuyết lớn mờ + tinh thể băng rơi chậm (tạo chiều sâu) ===== */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas');
+  cv.id = 'snowb'; cv.setAttribute('aria-hidden', 'true');
+  document.body.prepend(cv);
+  const c = cv.getContext('2d');
+  let w = 0, h = 0, items = [], raf = 0;
+  const mk = (any) => {
+    const crystal = Math.random() < 0.38;
+    return { x: Math.random() * w, y: any ? Math.random() * h : -20, crystal,
+      r: crystal ? 6 + Math.random() * 12 : 3 + Math.random() * 7,
+      v: 0.22 + Math.random() * 0.55, s: Math.random() * 6.28, sw: 0.15 + Math.random() * 0.5,
+      rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.012, a: crystal ? 0.4 + Math.random() * 0.4 : 0.18 + Math.random() * 0.3 };
+  };
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(46, Math.max(16, w / 34)));
+    items = Array.from({ length: n }, () => mk(true));
+  };
+  const crystal = (p) => {
+    c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = p.a;
+    c.strokeStyle = '#d9ecff'; c.lineWidth = Math.max(1, p.r * 0.13); c.lineCap = 'round';
+    c.shadowColor = 'rgba(150,205,255,.9)'; c.shadowBlur = 8;
+    c.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI / 3, x = Math.cos(a) * p.r, y = Math.sin(a) * p.r;
+      c.moveTo(-x, -y); c.lineTo(x, y);
+      for (const k of [-1, 1]) { // nhánh con ở hai đầu
+        const bx = Math.cos(a) * p.r * 0.62 * k, by = Math.sin(a) * p.r * 0.62 * k;
+        for (const t of [-0.5, 0.5]) { const b = a + t; c.moveTo(bx, by); c.lineTo(bx + Math.cos(b) * p.r * 0.3 * k, by + Math.sin(b) * p.r * 0.3 * k); }
+      }
+    }
+    c.stroke(); c.restore();
+  };
+  const tick = () => {
+    c.clearRect(0, 0, w, h);
+    for (const p of items) {
+      p.s += 0.006; p.y += p.v; p.x += Math.sin(p.s) * p.sw; p.rot += p.vr;
+      if (p.y > h + 24 || p.x < -30 || p.x > w + 30) Object.assign(p, mk(false));
+      if (p.crystal) crystal(p);
+      else { c.beginPath(); c.fillStyle = 'rgba(210,230,255,' + p.a + ')'; c.shadowColor = 'rgba(160,205,255,.8)'; c.shadowBlur = p.r * 2.2; c.arc(p.x, p.y, p.r, 0, 6.283); c.fill(); }
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  size(); tick();
+  addEventListener('resize', size);
+  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
+})();

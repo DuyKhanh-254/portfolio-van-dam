@@ -28,8 +28,8 @@
   --top: 4.6rem;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 5.4rem; -webkit-text-size-adjust: 100%; background: var(--night); }
-body { margin: 0; background: var(--night); color: #dbe5f0; font: 400 1rem/1.7 var(--sans); overflow-x: hidden; }
+html { scroll-behavior: smooth; scroll-padding-top: 5.4rem; -webkit-text-size-adjust: 100%; background: #0a1f47; }
+body { margin: 0; background: linear-gradient(180deg, #0a1f47 0%, #0d2b5c 45%, #12396f 100%) fixed; color: #dbe5f0; font: 400 1rem/1.7 var(--sans); overflow-x: hidden; }
 img, svg { display: block; max-width: 100%; }
 h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; }
 a { color: inherit; }
@@ -112,7 +112,7 @@ p { text-wrap: pretty; }
 @keyframes nudge { 50% { transform: translateY(.35rem); } }
 
 /* ===== sân khấu: thiệp + cây thông 3D + quà trên nền tuyết ===== */
-.stage { position: relative; min-height: 100svh; background: linear-gradient(180deg, var(--night) 0%, #0c2858 55%, #123a74 100%); overflow: hidden; display: grid; place-items: center; padding: 6rem 1rem 12rem; }
+.stage { position: relative; min-height: 100svh; background: linear-gradient(180deg, rgba(10, 31, 71, .35) 0%, rgba(12, 40, 88, .45) 55%, rgba(18, 58, 116, .55) 100%); overflow: hidden; display: grid; place-items: center; padding: 6rem 1rem 12rem; }
 .stage2d { position: absolute; left: 0; right: 0; bottom: 1.8rem; height: min(48rem, 88%); z-index: 2; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 clamp(.5rem, 5vw, 7rem); }
 .tree2d { height: 100%; width: auto; max-width: 52%; flex: none; overflow: visible; transform-origin: 50% 100%; animation: sway2 7s ease-in-out infinite; filter: drop-shadow(0 1.2rem 1.6rem rgba(0, 0, 0, .35)); }
 .gifts2d { width: auto; overflow: visible; }
@@ -147,8 +147,8 @@ p { text-wrap: pretty; }
 .paper__chips span, .chips span { font-size: .6rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; border: 1px solid rgba(22, 27, 33, .4); padding: .3rem .7rem; color: var(--ink-2); }
 
 /* ===== các phần nội dung (nền tối) ===== */
-.sec { position: relative; padding: clamp(3.6rem, 8vw, 6.5rem) clamp(1rem, 4vw, 3rem); background: var(--night); }
-.sec--navy { background: linear-gradient(180deg, var(--night), var(--navy) 50%, var(--night)); }
+.sec { position: relative; padding: clamp(3.6rem, 8vw, 6.5rem) clamp(1rem, 4vw, 3rem); background: transparent; }
+.sec--navy { background: linear-gradient(180deg, transparent, rgba(24, 64, 124, .5) 50%, transparent); }
 .wrap { max-width: 72rem; margin-inline: auto; }
 .wrap--m { max-width: 54rem; } .wrap--s { max-width: 42rem; }
 .sec-h { text-align: center; display: grid; justify-items: center; gap: .3rem; margin-bottom: clamp(2rem, 4vw, 3.2rem); }
@@ -213,7 +213,7 @@ p { text-wrap: pretty; }
 .chal h3 { font: 700 1.1rem/1.3 var(--sans); letter-spacing: -.005em; text-transform: none; margin-bottom: .25rem; color: #0d1116; }
 
 /* ===== chân trang ===== */
-.foot { position: relative; background: var(--night); text-align: center; padding: 4rem 1rem 7.5rem; overflow: hidden; }
+.foot { position: relative; background: linear-gradient(180deg, transparent, rgba(6, 18, 49, .55)); text-align: center; padding: 4rem 1rem 7.5rem; overflow: hidden; }
 .foot::after { content: ""; position: absolute; left: -5%; right: -5%; bottom: -2.4rem; height: 6rem; background: radial-gradient(70% 100% at 50% 100%, #fff 62%, rgba(246, 250, 255, 0) 100%); filter: blur(.35rem); }
 .foot .script { font: 400 clamp(2.4rem, 1.6rem + 3vw, 3.6rem)/1.1 var(--script); color: #fff; }
 .foot p:not(.script) { color: #8fa3b8; font-size: .66rem; letter-spacing: .22em; text-transform: uppercase; margin-top: .6rem; }
@@ -316,3 +316,6 @@ html.is-gated { overflow: hidden; }
 .gate .paper p.paper__script { font-size: 3rem; }
 .gate .paper p.caps { font-size: .6rem; letter-spacing: .26em; color: var(--ink-3); }
 .gate .paper p.gate__tip { font-size: .52rem; }
+
+/* tuyết và tinh thể băng rơi ở lớp sau */
+#snowb { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
