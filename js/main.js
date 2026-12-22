@@ -138,22 +138,18 @@
     if (withMusic) { want = true; localStorage.setItem('xm', 'on'); play(); }
     else { want = false; localStorage.setItem('xm', 'off'); }
   };
+  const gate = document.getElementById('gate');
   const buildGate = () => {
-    const g = document.createElement('div');
-    g.className = 'gate';
-    g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'Chào mừng');
-    g.innerHTML = '<div class="gate__in"><p class="gate__kick">We wish you a</p><p class="gate__h">Merry Christmas</p><p class="gate__sub">Phạm Văn Đam · Digital Portfolio</p>'
-      + '<button type="button" class="pill pill--light gate__go">Mở quà &amp; bật nhạc</button>'
-      + '<button type="button" class="gate__skip">Vào web, không bật nhạc</button></div>';
-    document.body.appendChild(g);
+    gate.hidden = false;
     document.documentElement.classList.add('is-gated');
-    const close = () => { g.classList.add('is-out'); document.documentElement.classList.remove('is-gated'); setTimeout(() => g.remove(), 700); };
-    g.querySelector('.gate__go').addEventListener('click', () => { enter(true); close(); });
-    g.querySelector('.gate__skip').addEventListener('click', () => { enter(false); close(); });
-    g.querySelector('.gate__go').focus({ preventScroll: true });
+    const reduceG = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const leave = (delay) => { setTimeout(() => { gate.classList.add('is-out'); document.documentElement.classList.remove('is-gated'); setTimeout(() => gate.remove(), 800); }, delay); };
+    document.getElementById('gatego').addEventListener('click', () => { enter(true); gate.classList.add('is-open'); leave(reduceG ? 80 : 1700); });
+    document.getElementById('gateskip').addEventListener('click', () => { enter(false); leave(0); });
+    document.getElementById('gatego').focus({ preventScroll: true });
   };
   const alreadyIn = (() => { try { return sessionStorage.getItem('xmenter') === '1'; } catch (e) { return false; } })();
-  if (location.protocol !== 'file:' && !alreadyIn && localStorage.getItem('xm') !== 'off') buildGate();
+  if (gate && location.protocol !== 'file:' && !alreadyIn && localStorage.getItem('xm') !== 'off') buildGate(); else if (gate) gate.remove();
 
   if (location.protocol === 'file:') { fail(); return; }
   window.onYouTubeIframeAPIReady = () => {

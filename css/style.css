@@ -278,16 +278,41 @@ html.has-cur, html.has-cur * { cursor: none !important; }
 .stage2d__r .gifts2d { height: 23%; margin-right: 0; max-width: none; }
 @media (max-width: 62rem) { .stage2d__r { height: 100%; max-width: 44%; } .stage2d__r .deer2d { display: none; } .stage2d__r .santa2d { height: 56%; } .stage2d__r .gifts2d { height: 30%; } }
 
-/* ===== cổng chào: chạm để mở quà + bật nhạc ===== */
-.gate { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; text-align: center; padding: 1.5rem; background: radial-gradient(60% 50% at 50% 38%, #1d4f8f 0%, #0b2355 55%, #061231 100%); transition: opacity .7s ease, visibility .7s; }
+/* ===== thiệp chào: mở thiệp + bật nhạc ===== */
+.gate { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; padding: 1.5rem; overflow: hidden; background: radial-gradient(60% 55% at 50% 42%, #1d4f8f 0%, #0b2355 58%, #061231 100%); transition: opacity .8s ease, visibility .8s; }
+.gate[hidden] { display: none; }
 .gate::before { content: ""; position: absolute; inset: 0; background: url(../assets/img/stars.svg) center / cover; opacity: .8; pointer-events: none; }
 .gate.is-out { opacity: 0; visibility: hidden; pointer-events: none; }
 html.is-gated { overflow: hidden; }
-.gate__in { position: relative; display: grid; justify-items: center; gap: .6rem; }
-.gate__kick { font-size: .64rem; font-weight: 500; letter-spacing: .5em; text-transform: uppercase; color: #cfd9e6; padding-left: .5em; }
-.gate__h { font: 400 clamp(3.4rem, 1.4rem + 9vw, 8rem)/1.08 var(--script); color: #fff; text-shadow: 0 0 2rem rgba(0, 0, 0, .45); }
-.gate__sub { font-size: .66rem; letter-spacing: .34em; text-transform: uppercase; color: #b9c8da; padding-left: .34em; margin-bottom: 1.2rem; }
+.swag--gate { z-index: 1; opacity: .95; }
+.gate__in { position: relative; z-index: 2; display: grid; justify-items: center; gap: 2rem; }
+.gate__card { position: relative; width: min(84vw, 21rem); aspect-ratio: 3 / 4.2; perspective: 1800px; transition: transform 1.1s cubic-bezier(.6, .1, .2, 1); filter: drop-shadow(0 2rem 2.4rem rgba(0, 0, 0, .55)); }
+.gate__page, .gate__face { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: .55rem; text-align: center; padding: 2rem 1.6rem; box-shadow: none; }
+.gate__page--in p:not(.caps):not(.paper__script) { font-size: .85rem; line-height: 1.7; }
+.gate__cover { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transition: transform 1.2s cubic-bezier(.65, .05, .25, 1); }
+.gate__face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.gate__face--back { transform: rotateY(180deg); }
+.gate__script { font: 400 clamp(3rem, 2.2rem + 3.6vw, 4rem)/1.05 var(--script); color: var(--ink); }
+.gate__script--s { font-size: 2.4rem; }
+.gate .giftic { width: 2rem; height: 2rem; color: var(--ink); }
+.gate__tip { margin-top: .8rem; font-size: .54rem; letter-spacing: .2em; }
+.gate.is-open .gate__card { transform: translateX(50%); }
+.gate.is-open .gate__cover { transform: rotateY(-178deg); }
+.gate__btns { display: grid; justify-items: center; gap: .4rem; transition: opacity .5s; }
+.gate.is-open .gate__btns { opacity: 0; pointer-events: none; }
 .gate__go { min-height: 3.2rem; padding-inline: 2rem; font-size: .72rem; animation: gatepulse 2s ease-in-out infinite; }
 @keyframes gatepulse { 50% { box-shadow: 0 0 0 .7rem rgba(255, 255, 255, .14); } }
-.gate__skip { margin-top: .6rem; background: none; border: 0; color: #9fb2c8; font: 500 .66rem/1.2 var(--sans); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; padding: .7rem 1rem; text-decoration: underline; text-underline-offset: .35em; }
+.gate__skip { background: none; border: 0; color: #9fb2c8; font: 500 .66rem/1.2 var(--sans); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; padding: .7rem 1rem; text-decoration: underline; text-underline-offset: .35em; }
 .gate__skip:hover { color: #fff; }
+@media (max-width: 46rem) {
+  .gate.is-open .gate__card { transform: none; }
+  .gate__cover { transform-origin: center top; transition-duration: 1s; }
+  .gate__face--back { transform: rotateX(180deg); }
+  .gate.is-open .gate__cover { transform: rotateX(172deg); }
+}
+@media (prefers-reduced-motion: reduce) { .gate__go { animation: none; } }
+.gate .paper p.gate__script { font: 400 clamp(3.2rem, 2.4rem + 3.4vw, 4.2rem)/1.05 var(--script); color: var(--ink); }
+.gate .paper p.gate__script--s { font-size: 2.5rem; }
+.gate .paper p.paper__script { font-size: 3rem; }
+.gate .paper p.caps { font-size: .6rem; letter-spacing: .26em; color: var(--ink-3); }
+.gate .paper p.gate__tip { font-size: .52rem; }
