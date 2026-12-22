@@ -59,6 +59,7 @@
       toas.forEach((t, k) => { const on = k === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; panels[k] && panels[k].classList.toggle('is-active', on); });
       if (cur !== i) { train.classList.remove('is-chuff'); void train.offsetWidth; train.classList.add('is-chuff'); setTimeout(() => train.classList.remove('is-chuff'), 1800); }
       cur = i;
+      const no = document.getElementById('toaNo'); if (no) no.textContent = String(i + 1);
       toas[i].scrollIntoView({ behavior: reduceM ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
       if (opts.scroll) { const r = document.querySelector('.rail'); if (r) window.scrollTo({ top: r.getBoundingClientRect().top + scrollY - 70, behavior: reduceM ? 'auto' : 'smooth' }); }
       try { history.replaceState(history.state, '', '#bai-' + (i + 1)); } catch (e) {}
@@ -70,12 +71,58 @@
         if (!d) return; e.preventDefault(); const k = Math.max(0, Math.min(toas.length - 1, i + d)); select(k); toas[k].focus();
       });
     });
+    const pv = document.getElementById('toaPrev'), nx = document.getElementById('toaNext');
+    if (pv) pv.addEventListener('click', () => select(Math.max(0, cur - 1)));
+    if (nx) nx.addEventListener('click', () => select(Math.min(toas.length - 1, cur + 1)));
     /* nút Toa trước / Toa sau trong từng bài */
     document.querySelectorAll('.bai-panel a[href^="#bai-"]').forEach((a) => a.addEventListener('click', (e) => {
       e.preventDefault(); select(parseInt(a.getAttribute('href').slice(5), 10) - 1, { scroll: true });
     }));
     const m = /^#bai-(\d)$/.exec(location.hash);
     select(m ? parseInt(m[1], 10) - 1 : 0);
+  };
+
+
+  /* ===== hộp quà và thư đỏ: bấm để mở ===== */
+  const initGifts = () => {
+    document.querySelectorAll('.gbox').forEach((box) => {
+      const btn = box.querySelector('.gbox__btn'), card = box.querySelector('.gbox__card');
+      if (!btn || !card) return;
+      card.setAttribute('aria-hidden', 'true');
+      btn.addEventListener('click', () => {
+        const open = box.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', String(open)); card.setAttribute('aria-hidden', String(!open));
+        if (open && window.__burst) { const r = btn.getBoundingClientRect(); window.__burst(r.left + r.width / 2, r.top + 6); }
+      });
+    });
+
+    document.querySelectorAll('.bletter').forEach((bl) => {
+      const seal = bl.querySelector('.bletter__seal'), wrap = bl.querySelector('.bletter__wrap');
+      if (!seal || !wrap) return;
+      wrap.setAttribute('aria-hidden', 'true');
+      const open = () => {
+        if (bl.classList.contains('is-open')) return;
+        bl.classList.add('is-open'); seal.setAttribute('aria-expanded', 'true'); wrap.setAttribute('aria-hidden', 'false');
+        if (window.__burst) { const r = seal.getBoundingClientRect(); window.__burst(r.left + r.width / 2, r.top + 8); setTimeout(() => window.__burst(r.left + r.width / 2, r.top - 60), 450); }
+        setTimeout(() => bl.classList.add('is-done'), 1800);
+      };
+      seal.addEventListener('click', open);
+      ['bletter__back', 'bletter__front', 'bletter__flap', 'bletter__addr'].forEach((c) => { const e = bl.querySelector('.' + c); if (e) e.addEventListener('click', open); });
+    });
+    const letter = document.getElementById('letter');
+    if (letter) {
+      const seal = letter.querySelector('.letter__seal'), paper = document.getElementById('letter-paper');
+      paper.setAttribute('aria-hidden', 'true');
+      const open = () => {
+        if (letter.classList.contains('is-open')) return;
+        letter.classList.add('is-open'); seal.setAttribute('aria-expanded', 'true'); paper.setAttribute('aria-hidden', 'false');
+        if (window.__burst) { const r = seal.getBoundingClientRect(); window.__burst(r.left + r.width / 2, r.top + 10); setTimeout(() => window.__burst(r.left + r.width / 2, r.top - 80), 450); }
+      };
+      seal.addEventListener('click', open);
+      letter.querySelector('.letter__back').addEventListener('click', open);
+      letter.querySelector('.letter__front').addEventListener('click', open);
+      letter.querySelector('.letter__flap').addEventListener('click', open);
+    }
   };
 
   /* khởi tạo phần riêng của từng trang (chạy lại sau mỗi lần chuyển trang mà không tải lại web) */
@@ -92,6 +139,7 @@
     layers = sky ? [...sky.querySelectorAll('[data-p]')] : [];
     document.querySelectorAll('details.pdf').forEach(bindPdf);
     initTrain();
+    initGifts();
     onScroll();
   };
   initPage();
@@ -335,6 +383,7 @@
     }
     if (!run) { run = true; requestAnimationFrame(loop); }
   };
+  window.__burst = burst;
   addEventListener('pointerdown', (e) => {
     if (e.button && e.button !== 0) return;
     burst(e.clientX, e.clientY);

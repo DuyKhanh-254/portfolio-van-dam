@@ -110,6 +110,7 @@
 <symbol id="x-giftline" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="9" width="17" height="11.5" rx="1"/><rect x="2.5" y="6" width="19" height="3.4" rx="1"/><path d="M12 6v14.5"/><path d="M12 6C10 2.5 6 2.8 7.2 5c.7 1.2 3.2 1 4.8 1zM12 6c2-3.5 6-3.2 4.8-1-.7 1.2-3.2 1-4.8 1z"/></g></symbol>
 <symbol id="x-treeline" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5l4 6h-2.5l3.5 5h-3l4 6H5l4-6H6l3.5-5H8z"/><path d="M12 19.5v2.5"/></g></symbol>
 <symbol id="x-arrow" viewBox="0 0 24 24"><path d="M12 4v15m0 0l-6-6m6 6l6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="x-heart" viewBox="0 0 24 24"><path d="M12 21C5 15.6 2.5 12 2.5 8.4 2.5 5.7 4.6 3.8 7 3.8c2 0 3.8 1.1 5 3 1.2-1.9 3-3 5-3 2.4 0 4.5 1.9 4.5 4.6 0 3.6-2.5 7.2-9.5 12.6z" fill="currentColor"/></symbol>
 </defs></svg>
 <canvas id="snow" aria-hidden="true"></canvas>
 <header class="top" id="top">
@@ -125,6 +126,7 @@
 
 <section class="sky sky--short" data-sky aria-labelledby="t-hero">
   <div class="sky__l sky__stars" data-p="0.04" aria-hidden="true"><img src="assets/img/stars.svg" alt=""></div>
+  <div class="sky__l bigstar" data-p="0.08" aria-hidden="true"><svg class="bigstar__svg" viewBox="-100 -100 200 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bsg"><stop offset="0" stop-color="#fffbe6" stop-opacity="1"/><stop offset=".18" stop-color="#fff0b8" stop-opacity=".85"/><stop offset=".5" stop-color="#ffe08a" stop-opacity=".22"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs><circle r="98" fill="url(#bsg)"/><g class="bs__d"><path d="M0 -58 L5 0 L0 58 L-5 0Z" fill="#fff6cf" opacity=".85" transform="rotate(45)"/><path d="M0 -58 L5 0 L0 58 L-5 0Z" fill="#fff6cf" opacity=".85" transform="rotate(-45)"/></g><path d="M0 -98 L8 0 L0 98 L-8 0Z" fill="#fffbe6"/><path d="M-98 0 L0 -8 L98 0 L0 8Z" fill="#fffbe6"/><circle r="14" fill="#fff"/><circle r="7" fill="#fff"/></svg></div>
   <div class="sky__l sky__moonwrap" data-p="0.22" aria-hidden="true">
     <div class="moon"><img src="assets/img/moon.svg" alt=""></div>
     <div class="sleigh"><div class="sleigh__arc"><div class="sleigh__bob"><svg class="" aria-hidden="true"><use href="#x-sleigh"/></svg></div></div></div>
@@ -134,6 +136,7 @@
   <div class="sky__l cloud cloud--c" data-p="0.3" aria-hidden="true"></div>
   <div class="sky__l sky__mtn sky__mtn--far" data-p="0.34" aria-hidden="true"><img src="assets/img/mtn-far.svg" alt=""></div>
   <div class="sky__l sky__mtn sky__mtn--near" data-p="0.5" aria-hidden="true"><img src="assets/img/mtn-near.svg" alt=""></div>
+  <div class="sky__l sky__house" data-p="0.6" aria-hidden="true"><svg class="house" viewBox="0 -160 230 392" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="hwg"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs><circle cx="152" cy="-2" r="6" fill="#eef4fb" opacity="0"><animate attributeName="cy" values="-2;-150" dur="7s" begin="0s" repeatCount="indefinite"/><animate attributeName="cx" values="152;172;190;214" dur="7s" begin="0s" repeatCount="indefinite"/><animate attributeName="r" values="6;13;21;28" dur="7s" begin="0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.85;.45;0" dur="7s" begin="0s" repeatCount="indefinite"/></circle><circle cx="152" cy="-2" r="6" fill="#eef4fb" opacity="0"><animate attributeName="cy" values="-2;-150" dur="7s" begin="1s" repeatCount="indefinite"/><animate attributeName="cx" values="152;172;190;214" dur="7s" begin="1s" repeatCount="indefinite"/><animate attributeName="r" values="6;13;21;28" dur="7s" begin="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.85;.45;0" dur="7s" begin="1s" repeatCount="indefinite"/></circle><circle cx="152" cy="-2" r="6" fill="#eef4fb" opacity="0"><animate attributeName="cy" values="-2;-150" dur="7s" begin="2s" repeatCount="indefinite"/><animate attributeName="cx" values="152;172;190;214" dur="7s" begin="2s" repeatCount="indefinite"/><animate attributeName="r" values="6;13;21;28" dur="7s" begin="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.85;.45;0" dur="7s" begin="2s" repeatCount="indefinite"/></circle><circle cx="152" cy="-2" r="6" fill="#eef4fb" opacity="0"><animate attributeName="cy" values="-2;-150" dur="7s" begin="3s" repeatCount="indefinite"/><animate attributeName="cx" values="152;172;190;214" dur="7s" begin="3s" repeatCount="indefinite"/><animate attributeName="r" values="6;13;21;28" dur="7s" begin="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.85;.45;0" dur="7s" begin="3s" repeatCount="indefinite"/></circle><circle cx="152" cy="-2" r="6" fill="#eef4fb" opacity="0"><animate attributeName="cy" values="-2;-150" dur="7s" begin="4s" repeatCount="indefinite"/><animate attributeName="cx" values="152;172;190;214" dur="7s" begin="4s" repeatCount="indefinite"/><animate attributeName="r" values="6;13;21;28" dur="7s" begin="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.85;.45;0" dur="7s" begin="4s" repeatCount="indefinite"/></circle><circle cx="152" cy="-2" r="6" fill="#eef4fb" opacity="0"><animate attributeName="cy" values="-2;-150" dur="7s" begin="5s" repeatCount="indefinite"/><animate attributeName="cx" values="152;172;190;214" dur="7s" begin="5s" repeatCount="indefinite"/><animate attributeName="r" values="6;13;21;28" dur="7s" begin="5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.85;.45;0" dur="7s" begin="5s" repeatCount="indefinite"/></circle><ellipse cx="115" cy="228" rx="112" ry="15" fill="#f4f9ff"/><rect x="140" y="8" width="26" height="92" fill="#9a4a3a"/><path d="M140 28 H166 M140 48 H166 M140 68 H166 M140 88 H166 M153 8 V28 M147 28 V48 M160 28 V48 M153 48 V68 M147 68 V88 M160 68 V88" stroke="#6e2d22" stroke-width="2"/><rect x="134" y="2" width="38" height="10" rx="3" fill="#e8f1fb"/><rect x="136" y="0" width="34" height="5" rx="2.5" fill="#fff"/><rect x="48" y="126" width="132" height="98" fill="#7a5238"/><path d="M50 136 H178" stroke="#4a3223" stroke-width="2"/><path d="M50 148 H178" stroke="#4a3223" stroke-width="2"/><path d="M50 160 H178" stroke="#4a3223" stroke-width="2"/><path d="M50 172 H178" stroke="#4a3223" stroke-width="2"/><path d="M50 184 H178" stroke="#4a3223" stroke-width="2"/><path d="M50 196 H178" stroke="#4a3223" stroke-width="2"/><path d="M50 208 H178" stroke="#4a3223" stroke-width="2"/><path d="M50 220 H178" stroke="#4a3223" stroke-width="2"/><rect x="48" y="126" width="132" height="5" fill="#00000030"/><path d="M26 132 L114 54 L202 132 L190 132 L114 66 L38 132Z" fill="#fff"/><path d="M32 132 L114 58 L196 132Z" fill="#8e1b27"/><path d="M114 58 L196 132 L114 132Z" fill="#6e1220" opacity=".55"/><path d="M24 134 Q60 126 114 52 Q168 126 204 134 L204 142 Q168 132 114 62 Q60 132 24 142Z" fill="#f4f9ff"/><circle cx="80" cy="164" r="26" fill="url(#hwg)"/><circle cx="150" cy="164" r="26" fill="url(#hwg)"/><rect x="66" y="148" width="30" height="34" rx="2" fill="#ffd98a" stroke="#3a2618" stroke-width="3"/><path d="M81 148 V182 M66 165 H96" stroke="#3a2618" stroke-width="2.5"/><rect x="134" y="148" width="30" height="34" rx="2" fill="#ffd98a" stroke="#3a2618" stroke-width="3"/><path d="M149 148 V182 M134 165 H164" stroke="#3a2618" stroke-width="2.5"/><path d="M60 184 H100 V190 H60Z M128 184 H168 V190 H128Z" fill="#f4f9ff"/><path d="M102 224 V186 Q114 172 126 186 V224Z" fill="#4a3223"/><path d="M106 224 V190 Q114 180 122 190 V224Z" fill="#ffcf7a"/><circle cx="114" cy="178" r="7" fill="none" stroke="#2f8f5a" stroke-width="3"/><circle cx="114" cy="171" r="2.4" fill="#d7263d"/><g class="lg a1" style="animation-delay:-0.00s"><circle cx="34.0" cy="132.0" r="7" fill="url(#gl0)"/><circle cx="34.0" cy="132.0" r="2.6" fill="#ff4d6a"/></g><g class="lg a2" style="animation-delay:-0.27s"><circle cx="54.0" cy="115.5" r="7" fill="url(#gl1)"/><circle cx="54.0" cy="115.5" r="2.6" fill="#4dff9a"/></g><g class="lg a3" style="animation-delay:-0.54s"><circle cx="74.0" cy="99.0" r="7" fill="url(#gl2)"/><circle cx="74.0" cy="99.0" r="2.6" fill="#5aa8ff"/></g><g class="lg a4" style="animation-delay:-0.81s"><circle cx="94.0" cy="82.5" r="7" fill="url(#gl3)"/><circle cx="94.0" cy="82.5" r="2.6" fill="#d070ff"/></g><g class="lg a5" style="animation-delay:-1.08s"><circle cx="114.0" cy="66.0" r="7" fill="url(#gl4)"/><circle cx="114.0" cy="66.0" r="2.6" fill="#ffe08a"/></g><g class="lg a1" style="animation-delay:-1.35s"><circle cx="134.0" cy="82.5" r="7" fill="url(#gl0)"/><circle cx="134.0" cy="82.5" r="2.6" fill="#ff4d6a"/></g><g class="lg a2" style="animation-delay:-1.62s"><circle cx="154.0" cy="99.0" r="7" fill="url(#gl1)"/><circle cx="154.0" cy="99.0" r="2.6" fill="#4dff9a"/></g><g class="lg a3" style="animation-delay:-1.89s"><circle cx="174.0" cy="115.5" r="7" fill="url(#gl2)"/><circle cx="174.0" cy="115.5" r="2.6" fill="#5aa8ff"/></g><g class="lg a4" style="animation-delay:-2.16s"><circle cx="194.0" cy="132.0" r="7" fill="url(#gl3)"/><circle cx="194.0" cy="132.0" r="2.6" fill="#d070ff"/></g></svg></div>
   <div class="sky__l sky__forest" data-p="0.72" aria-hidden="true"><img src="assets/img/forest.svg" alt=""></div>
   <div class="sky__txt" data-p="-0.18">
     <p class="sky__kick">Nhìn lại một học kỳ</p>
@@ -159,7 +162,50 @@
 <section class="sec sec--navy" aria-labelledby="t-key">
   <div class="wrap">
     <div class="sec-h rv"><span class="caps">Mỗi bài một ý</span><h2 id="t-key">Kiến thức then chốt</h2><span class="rule"></span></div>
-    <div class="cards3 cards3--keys"><article class="paper rv" style="--d:0.00s"><svg class="giftic" aria-hidden="true"><use href="#x-giftline"/></svg><p class="caps">Bài 1</p><h3>Tổ chức tệp gọn gàng</h3><p>Biết đặt tên, sắp xếp, sao chép, di chuyển và khôi phục tệp để tài liệu học tập luôn tìm lại được.</p></article><article class="paper rv" style="--d:0.08s"><svg class="giftic" aria-hidden="true"><use href="#x-giftline"/></svg><p class="caps">Bài 2</p><h3>Đánh giá nguồn học thuật</h3><p>Xếp hạng tài liệu theo tác giả, cơ quan xuất bản, phương pháp, trích dẫn và tính cập nhật thay vì tin ngay vào tiêu đề.</p></article><article class="paper rv" style="--d:0.16s"><svg class="giftic" aria-hidden="true"><use href="#x-giftline"/></svg><p class="caps">Bài 3</p><h3>Prompt rõ ràng, có cấu trúc</h3><p>Nêu mục tiêu, bối cảnh, vai trò, từng bước phân tích và tiêu chí đầu ra. Prompt càng cụ thể, câu trả lời càng sát yêu cầu.</p></article><article class="paper rv" style="--d:0.00s"><svg class="giftic" aria-hidden="true"><use href="#x-giftline"/></svg><p class="caps">Bài 4</p><h3>Điều phối nhóm bằng công cụ số</h3><p>Trello giữ tiến độ, Docs viết chung, Drive lưu tệp có quy ước, Discord báo việc gấp. Quy ước rõ ràng giúp cả nhóm đỡ lệch nhau.</p></article><article class="paper rv" style="--d:0.08s"><svg class="giftic" aria-hidden="true"><use href="#x-giftline"/></svg><p class="caps">Bài 5</p><h3>AI là trợ lý, mình biên tập</h3><p>Đầu ra của AI thường dài, chung chung hoặc lỗi dấu tiếng Việt. Mình đối chiếu giáo trình và chỉnh lại trước khi dùng.</p></article><article class="paper rv" style="--d:0.16s"><svg class="giftic" aria-hidden="true"><use href="#x-giftline"/></svg><p class="caps">Bài 6</p><h3>Dùng AI có trách nhiệm</h3><p>Tư duy trước, công cụ sau; không sao chép nguyên văn; kiểm chứng thông tin; khai báo minh bạch; bảo mật dữ liệu; tuân thủ quy định từng học phần.</p></article></div>
+    <p class="gifts__tip">Bấm vào từng hộp quà để mở</p>
+    <div class="giftgrid"><article class="gbox" style="--c:#b3202f;--r:#ffd166">
+      <div class="gbox__card paper" id="gc-1" role="region" aria-label="Bài 1: Tổ chức tệp gọn gàng"><p class="caps">Bài 1</p><h3>Tổ chức tệp gọn gàng</h3><p>Biết đặt tên, sắp xếp, sao chép, di chuyển và khôi phục tệp để tài liệu học tập luôn tìm lại được.</p></div>
+      <button class="gbox__btn" type="button" aria-expanded="false" aria-controls="gc-1" aria-label="Mở hộp quà Bài 1: Tổ chức tệp gọn gàng">
+        <span class="gbox__lid"><span class="gbox__bowwrap"><svg class="gbox__bow" viewBox="0 0 90 56" aria-hidden="true"><path d="M45 32 C22 0 0 8 9 28 C16 44 38 40 45 32Z"/><path d="M45 32 C68 0 90 8 81 28 C74 44 52 40 45 32Z"/><path d="M45 36 C40 46 34 52 26 56 L40 52 L45 56 L50 52 L64 56 C56 52 50 46 45 36Z" opacity=".85"/><circle cx="45" cy="31" r="8"/></svg></span></span>
+        <span class="gbox__body"><span class="gbox__tag"><b>Bài 1</b></span><span class="gbox__hint">Bấm để mở</span></span>
+      </button>
+    </article>
+<article class="gbox" style="--c:#1f7a4f;--r:#ffffff">
+      <div class="gbox__card paper" id="gc-2" role="region" aria-label="Bài 2: Đánh giá nguồn học thuật"><p class="caps">Bài 2</p><h3>Đánh giá nguồn học thuật</h3><p>Xếp hạng tài liệu theo tác giả, cơ quan xuất bản, phương pháp, trích dẫn và tính cập nhật thay vì tin ngay vào tiêu đề.</p></div>
+      <button class="gbox__btn" type="button" aria-expanded="false" aria-controls="gc-2" aria-label="Mở hộp quà Bài 2: Đánh giá nguồn học thuật">
+        <span class="gbox__lid"><span class="gbox__bowwrap"><svg class="gbox__bow" viewBox="0 0 90 56" aria-hidden="true"><path d="M45 32 C22 0 0 8 9 28 C16 44 38 40 45 32Z"/><path d="M45 32 C68 0 90 8 81 28 C74 44 52 40 45 32Z"/><path d="M45 36 C40 46 34 52 26 56 L40 52 L45 56 L50 52 L64 56 C56 52 50 46 45 36Z" opacity=".85"/><circle cx="45" cy="31" r="8"/></svg></span></span>
+        <span class="gbox__body"><span class="gbox__tag"><b>Bài 2</b></span><span class="gbox__hint">Bấm để mở</span></span>
+      </button>
+    </article>
+<article class="gbox" style="--c:#2f6fb5;--r:#ffd166">
+      <div class="gbox__card paper" id="gc-3" role="region" aria-label="Bài 3: Prompt rõ ràng, có cấu trúc"><p class="caps">Bài 3</p><h3>Prompt rõ ràng, có cấu trúc</h3><p>Nêu mục tiêu, bối cảnh, vai trò, từng bước phân tích và tiêu chí đầu ra. Prompt càng cụ thể, câu trả lời càng sát yêu cầu.</p></div>
+      <button class="gbox__btn" type="button" aria-expanded="false" aria-controls="gc-3" aria-label="Mở hộp quà Bài 3: Prompt rõ ràng, có cấu trúc">
+        <span class="gbox__lid"><span class="gbox__bowwrap"><svg class="gbox__bow" viewBox="0 0 90 56" aria-hidden="true"><path d="M45 32 C22 0 0 8 9 28 C16 44 38 40 45 32Z"/><path d="M45 32 C68 0 90 8 81 28 C74 44 52 40 45 32Z"/><path d="M45 36 C40 46 34 52 26 56 L40 52 L45 56 L50 52 L64 56 C56 52 50 46 45 36Z" opacity=".85"/><circle cx="45" cy="31" r="8"/></svg></span></span>
+        <span class="gbox__body"><span class="gbox__tag"><b>Bài 3</b></span><span class="gbox__hint">Bấm để mở</span></span>
+      </button>
+    </article>
+<article class="gbox" style="--c:#7a3a8a;--r:#ffe08a">
+      <div class="gbox__card paper" id="gc-4" role="region" aria-label="Bài 4: Điều phối nhóm bằng công cụ số"><p class="caps">Bài 4</p><h3>Điều phối nhóm bằng công cụ số</h3><p>Trello giữ tiến độ, Docs viết chung, Drive lưu tệp có quy ước, Discord báo việc gấp. Quy ước rõ ràng giúp cả nhóm đỡ lệch nhau.</p></div>
+      <button class="gbox__btn" type="button" aria-expanded="false" aria-controls="gc-4" aria-label="Mở hộp quà Bài 4: Điều phối nhóm bằng công cụ số">
+        <span class="gbox__lid"><span class="gbox__bowwrap"><svg class="gbox__bow" viewBox="0 0 90 56" aria-hidden="true"><path d="M45 32 C22 0 0 8 9 28 C16 44 38 40 45 32Z"/><path d="M45 32 C68 0 90 8 81 28 C74 44 52 40 45 32Z"/><path d="M45 36 C40 46 34 52 26 56 L40 52 L45 56 L50 52 L64 56 C56 52 50 46 45 36Z" opacity=".85"/><circle cx="45" cy="31" r="8"/></svg></span></span>
+        <span class="gbox__body"><span class="gbox__tag"><b>Bài 4</b></span><span class="gbox__hint">Bấm để mở</span></span>
+      </button>
+    </article>
+<article class="gbox" style="--c:#c27a1e;--r:#ffffff">
+      <div class="gbox__card paper" id="gc-5" role="region" aria-label="Bài 5: AI là trợ lý, mình biên tập"><p class="caps">Bài 5</p><h3>AI là trợ lý, mình biên tập</h3><p>Đầu ra của AI thường dài, chung chung hoặc lỗi dấu tiếng Việt. Mình đối chiếu giáo trình và chỉnh lại trước khi dùng.</p></div>
+      <button class="gbox__btn" type="button" aria-expanded="false" aria-controls="gc-5" aria-label="Mở hộp quà Bài 5: AI là trợ lý, mình biên tập">
+        <span class="gbox__lid"><span class="gbox__bowwrap"><svg class="gbox__bow" viewBox="0 0 90 56" aria-hidden="true"><path d="M45 32 C22 0 0 8 9 28 C16 44 38 40 45 32Z"/><path d="M45 32 C68 0 90 8 81 28 C74 44 52 40 45 32Z"/><path d="M45 36 C40 46 34 52 26 56 L40 52 L45 56 L50 52 L64 56 C56 52 50 46 45 36Z" opacity=".85"/><circle cx="45" cy="31" r="8"/></svg></span></span>
+        <span class="gbox__body"><span class="gbox__tag"><b>Bài 5</b></span><span class="gbox__hint">Bấm để mở</span></span>
+      </button>
+    </article>
+<article class="gbox" style="--c:#c9d3e0;--r:#d7263d">
+      <div class="gbox__card paper" id="gc-6" role="region" aria-label="Bài 6: Dùng AI có trách nhiệm"><p class="caps">Bài 6</p><h3>Dùng AI có trách nhiệm</h3><p>Tư duy trước, công cụ sau; không sao chép nguyên văn; kiểm chứng thông tin; khai báo minh bạch; bảo mật dữ liệu; tuân thủ quy định từng học phần.</p></div>
+      <button class="gbox__btn" type="button" aria-expanded="false" aria-controls="gc-6" aria-label="Mở hộp quà Bài 6: Dùng AI có trách nhiệm">
+        <span class="gbox__lid"><span class="gbox__bowwrap"><svg class="gbox__bow" viewBox="0 0 90 56" aria-hidden="true"><path d="M45 32 C22 0 0 8 9 28 C16 44 38 40 45 32Z"/><path d="M45 32 C68 0 90 8 81 28 C74 44 52 40 45 32Z"/><path d="M45 36 C40 46 34 52 26 56 L40 52 L45 56 L50 52 L64 56 C56 52 50 46 45 36Z" opacity=".85"/><circle cx="45" cy="31" r="8"/></svg></span></span>
+        <span class="gbox__body"><span class="gbox__tag"><b>Bài 6</b></span><span class="gbox__hint">Bấm để mở</span></span>
+      </button>
+    </article>
+</div>
   </div>
 </section>
 
@@ -172,12 +218,23 @@
 
 <section class="sec sec--navy" aria-label="Lời cảm ơn">
   <div class="wrap wrap--s">
-    <article class="paper paper--cta rv">
-      <svg class="giftic" aria-hidden="true"><use href="#x-giftline"/></svg>
-      <h2 class="paper__script">Thank you!</h2>
-      <p>Cảm ơn bạn đã ghé thăm. Chúc bạn một mùa Giáng sinh ấm áp và một năm mới thật nhiều niềm vui.</p>
-      <div class="btns"><a class="pill" href="du-an.html">Xem lại dự án</a><a class="pill pill--ghost" href="index.html">Về trang đầu</a></div>
-    </article>
+    <div class="letter" id="letter">
+      <div class="letter__back"></div>
+      <article class="letter__paper cardred cardred--cta" id="letter-paper" aria-labelledby="t-thx">
+        <span class="cardred__tag"><i></i>Season's Greetings · 2026<i></i></span>
+        <h2 class="cardred__title" id="t-thx">Thank you!</h2>
+        <p class="cardred__msg">Cảm ơn bạn đã ghé thăm. Chúc bạn một mùa Giáng sinh ấm áp và một năm mới thật nhiều niềm vui.</p>
+        <div class="cardred__btns">
+          <a class="cbtn cbtn--gold" href="du-an.html">Xem lại dự án</a>
+          <a class="cbtn cbtn--green" href="index.html">Về trang chủ</a>
+        </div>
+        <p class="cardred__sign">Phạm Văn Đam</p>
+      </article>
+      <div class="letter__front"></div>
+      <div class="letter__flap"></div>
+      <button class="letter__seal" type="button" aria-expanded="false" aria-controls="letter-paper" aria-label="Mở bức thư đỏ"><span aria-hidden="true"><svg class="" aria-hidden="true"><use href="#x-heart"/></svg></span></button>
+      <p class="letter__hint">Bấm vào con dấu để mở thư</p>
+    </div>
   </div>
 </section>
 </main>
