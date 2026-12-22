@@ -1,0 +1,228 @@
+(() => {
+  const root = document.documentElement;
+  root.classList.add('js');
+  const reduceM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* thanh trên mờ dần khi cuộn */
+  const topbar = document.getElementById('top');
+  /* hiện dần các thẻ khi cuộn tới (thiệp giấy "bay lên") */
+  const rv = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window) || reduceM) rv.forEach((e) => e.classList.add('is-in'));
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+    rv.forEach((e) => io.observe(e));
+  }
+  /* parallax nhiều lớp cho cảnh trời đêm */
+  const sky = document.querySelector('[data-sky]');
+  const layers = sky ? [...sky.querySelectorAll('[data-p]')] : [];
+  let ticking = false;
+  const onScroll = () => {
+    const y = window.scrollY;
+    if (topbar) topbar.classList.toggle('is-solid', y > 40);
+    if (sky && !reduceM && y < sky.offsetHeight * 1.3) layers.forEach((l) => { l.style.translate = '0 ' + (y * parseFloat(l.dataset.p)).toFixed(1) + 'px'; });
+    ticking = false;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ===== tuyết rơi ===== */
+  const cv = document.getElementById('snow');
+  if (cv && !reduce) {
+    const ctx = cv.getContext('2d');
+    let w = 0, h = 0, flakes = [], raf = 0;
+    const size = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(130, Math.max(45, w / 11)));
+      flakes = Array.from({ length: n }, () => mk(true));
+    };
+    const mk = (anywhere) => ({
+      x: Math.random() * w, y: anywhere ? Math.random() * h : -10,
+      r: 1 + Math.random() * 3, v: 0.5 + Math.random() * 1.3,
+      s: Math.random() * Math.PI * 2, sw: 0.3 + Math.random() * 0.9,
+      a: 0.55 + Math.random() * 0.45,
+    });
+    const tick = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        f.s += 0.012; f.y += f.v; f.x += Math.sin(f.s) * f.sw;
+        if (f.y > h + 8 || f.x < -12 || f.x > w + 12) Object.assign(f, mk(false), { x: Math.random() * w });
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
+        ctx.shadowColor = 'rgba(190,225,255,.9)'; ctx.shadowBlur = f.r * 2;
+        ctx.arc(f.x, f.y, f.r, 0, 6.283);
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    size(); tick();
+    addEventListener('resize', size);
+    document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
+  } else if (cv) { cv.remove(); }
+
+  /* ===== chỉ tải PDF khi mở mục "Xem bản PDF" ===== */
+  document.querySelectorAll('details.pdf').forEach((d) => {
+    d.addEventListener('toggle', () => {
+      const box = d.querySelector('[data-pdf]');
+      if (!d.open || !box || box.dataset.loaded) return;
+      box.dataset.loaded = '1';
+      const src = box.dataset.pdf;
+      const obj = document.createElement('object');
+      obj.type = 'application/pdf';
+      obj.data = src + '#toolbar=1&navpanes=0&view=FitH';
+      obj.setAttribute('aria-label', box.dataset.title || 'Báo cáo PDF');
+      obj.innerHTML = '<div class="pdf__fb"><p>Trình duyệt không hiển thị được PDF ngay trên trang.</p><a class="btn btn--red" href="' + src + '" target="_blank" rel="noopener">Mở bản PDF</a></div>';
+      box.appendChild(obj);
+      const ph = box.querySelector('.pdf__ph'); if (ph) ph.remove();
+    });
+  });
+
+  /* ===== nhạc nền Giáng sinh (YouTube nhúng, nhớ vị trí khi chuyển trang) ===== */
+  const VID = 'cTCAR86p5fM';
+  const box = document.getElementById('music');
+  if (!box) return;
+  const btn = document.getElementById('mplay');
+  const min = document.getElementById('mmin');
+  const label = document.getElementById('mlabel');
+  const use = btn.querySelector('use');
+  let player = null, ready = false;
+  let want = localStorage.getItem('xm') !== 'off';        // người dùng muốn nghe nhạc
+  let saved = 0; try { saved = parseFloat(localStorage.getItem('xmt')) || 0; } catch (e) {}
+
+  const setUI = (playing) => {
+    box.classList.toggle('is-on', playing);
+    btn.setAttribute('aria-pressed', String(playing));
+    btn.setAttribute('aria-label', playing ? 'Tạm dừng nhạc' : 'Bật nhạc Giáng sinh');
+    use.setAttribute('href', playing ? '#x-pause' : '#x-play');
+    label.textContent = playing ? 'Đang phát nhạc' : 'Nhạc Giáng sinh';
+  };
+  const collapsed = localStorage.getItem('xmmin');
+  const smallScreen = matchMedia('(max-width: 40rem)').matches;
+  const setMin = (v) => { box.classList.toggle('is-min', v); min.setAttribute('aria-expanded', String(!v)); min.textContent = v ? '+' : '–'; min.setAttribute('aria-label', v ? 'Mở rộng trình phát' : 'Thu nhỏ trình phát'); localStorage.setItem('xmmin', v ? '1' : '0'); };
+  setMin(collapsed === null ? smallScreen : collapsed === '1');
+  setUI(false);
+
+  /* không phát được (mở trực tiếp file, bị chặn nhúng…) → hiện hướng dẫn + nút nghe trên YouTube */
+  const fail = () => {
+    box.classList.add('is-err'); box.classList.remove('is-min');
+    document.getElementById('merr').hidden = false;
+    label.textContent = 'Nhạc Giáng sinh';
+    btn.setAttribute('aria-label', 'Nghe nhạc Giáng sinh trên YouTube');
+    use.setAttribute('href', '#x-play');
+  };
+  const yt = 'https://www.youtube.com/watch?v=' + VID;
+  const play = () => { if (ready) { try { player.playVideo(); } catch (e) {} } };
+  btn.addEventListener('click', () => {
+    if (box.classList.contains('is-err')) { window.open(yt, '_blank', 'noopener'); return; }
+    if (!ready) { want = true; localStorage.setItem('xm', 'on'); return; }
+    const st = player.getPlayerState();
+    if (st === 1 || st === 3) { want = false; localStorage.setItem('xm', 'off'); player.pauseVideo(); }
+    else { want = true; localStorage.setItem('xm', 'on'); play(); }
+  });
+  min.addEventListener('click', () => setMin(!box.classList.contains('is-min')));
+
+  /* lần chạm đầu tiên trên trang: nếu đang muốn nghe thì bật luôn */
+  const first = () => { if (want) play(); ['pointerdown', 'keydown', 'touchstart'].forEach((e) => removeEventListener(e, first)); };
+  ['pointerdown', 'keydown', 'touchstart'].forEach((e) => addEventListener(e, first, { passive: true }));
+
+  const keep = () => { if (ready && player.getCurrentTime) { try { localStorage.setItem('xmt', String(player.getCurrentTime())); } catch (e) {} } };
+  setInterval(keep, 1000);
+  addEventListener('pagehide', keep);
+
+  if (location.protocol === 'file:') { fail(); return; }
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('ytp', {
+      width: '100%', height: '100%', videoId: VID,
+      playerVars: { origin: location.origin, playsinline: 1, rel: 0, modestbranding: 1, loop: 1, playlist: VID, start: Math.floor(saved) },
+      events: {
+        onError: fail,
+        onReady: () => { ready = true; try { player.setVolume(60); } catch (e) {} if (want) play(); },
+        onStateChange: (e) => {
+          const playing = e.data === 1;
+          setUI(playing);
+          if (e.data === 2 && !document.hidden) { want = false; localStorage.setItem('xm', 'off'); }  // bấm tạm dừng ngay trên player
+          if (playing) { want = true; localStorage.setItem('xm', 'on'); }
+        },
+      },
+    });
+  };
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.async = true;
+  document.head.appendChild(s);
+})();
+
+/* ===== con trỏ bông tuyết + click giật nhẹ, rắc tuyết ===== */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const root = document.documentElement;
+
+  /* bông tuyết đi theo chuột (chỉ trên máy có chuột) */
+  let cur = null;
+  if (fine) {
+    cur = document.createElement('div');
+    cur.className = 'cur';
+    cur.setAttribute('aria-hidden', 'true');
+    cur.innerHTML = '<svg viewBox="0 0 32 32"><g fill="none" stroke-linecap="round"><g stroke="#0a1a38" stroke-width="5.6"><path d="M16 3v26M4.7 9.5l22.6 13M4.7 22.5l22.6-13"/><path d="M12.6 5.4L16 8.8l3.4-3.4M12.6 26.6L16 23.2l3.4 3.4M4.2 13.2l4.6 1.2-1.2 4.6M27.8 13.2l-4.6 1.2 1.2 4.6M4.2 18.8l4.6-1.2-1.2-4.6M27.8 18.8l-4.6-1.2 1.2-4.6"/></g><g stroke="#fff" stroke-width="2.6"><path d="M16 3v26M4.7 9.5l22.6 13M4.7 22.5l22.6-13"/><path d="M12.6 5.4L16 8.8l3.4-3.4M12.6 26.6L16 23.2l3.4 3.4M4.2 13.2l4.6 1.2-1.2 4.6M27.8 13.2l-4.6 1.2 1.2 4.6M4.2 18.8l4.6-1.2-1.2-4.6M27.8 18.8l-4.6-1.2 1.2-4.6"/></g></g><circle cx="16" cy="16" r="3" fill="#8fd3ff" stroke="#0a1a38" stroke-width="1.4"/></svg>';
+    document.body.appendChild(cur);
+    let shown = false;
+    const hide = () => { cur.classList.remove('is-on'); shown = false; };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      const over = e.target && e.target.closest ? e.target : null;
+      if (over && over.closest('iframe, object, embed')) { hide(); root.classList.remove('has-cur'); return; }
+      if (!shown) { cur.classList.add('is-on'); root.classList.add('has-cur'); shown = true; }
+      cur.style.transform = 'translate3d(' + (e.clientX - 16) + 'px,' + (e.clientY - 16) + 'px,0)';
+      cur.classList.toggle('is-link', !!(over && over.closest('a, button, summary, [role="button"]')));
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', hide);
+    document.addEventListener('mouseover', (e) => { if (e.target && e.target.closest && e.target.closest('iframe, object, embed')) { hide(); root.classList.remove('has-cur'); } });
+    addEventListener('blur', hide);
+  }
+
+  /* hiệu ứng rắc tuyết khi click/chạm */
+  const fx = document.createElement('canvas');
+  fx.id = 'fx'; fx.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(fx);
+  const c = fx.getContext('2d');
+  let W = 0, H = 0, parts = [], run = false;
+  const resize = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; fx.width = W * d; fx.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
+  resize(); addEventListener('resize', resize);
+
+  const flake = (x, y, r, rot, a) => {
+    c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = a;
+    c.strokeStyle = '#fff'; c.lineWidth = Math.max(1, r * 0.22); c.lineCap = 'round';
+    c.shadowColor = 'rgba(160,215,255,.95)'; c.shadowBlur = 6;
+    c.beginPath();
+    for (let i = 0; i < 3; i++) { const a2 = i * Math.PI / 3; c.moveTo(Math.cos(a2) * r, Math.sin(a2) * r); c.lineTo(-Math.cos(a2) * r, -Math.sin(a2) * r); }
+    c.stroke(); c.restore();
+  };
+  const loop = () => {
+    c.clearRect(0, 0, W, H);
+    parts = parts.filter((p) => p.life > 0);
+    for (const p of parts) {
+      p.vy += 0.16; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= 1;
+      const a = Math.min(1, p.life / 28);
+      if (p.kind === 0) { c.beginPath(); c.fillStyle = 'rgba(255,255,255,' + a + ')'; c.shadowColor = 'rgba(160,215,255,.9)'; c.shadowBlur = 6; c.arc(p.x, p.y, p.r, 0, 6.283); c.fill(); }
+      else flake(p.x, p.y, p.r, p.rot, a);
+    }
+    if (parts.length) requestAnimationFrame(loop); else { run = false; c.clearRect(0, 0, W, H); }
+  };
+  const burst = (x, y) => {
+    const n = reduce ? 6 : 22;
+    for (let i = 0; i < n; i++) {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.4, sp = 2 + Math.random() * 4.2;
+      parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1, r: 1.6 + Math.random() * 3.4, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.25, life: 55 + Math.random() * 40, kind: Math.random() < 0.45 ? 1 : 0 });
+    }
+    if (!run) { run = true; requestAnimationFrame(loop); }
+  };
+  addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    burst(e.clientX, e.clientY);
+    if (cur && !reduce) { cur.classList.remove('is-down'); void cur.offsetWidth; cur.classList.add('is-down'); }
+  }, { passive: true });
+})();
