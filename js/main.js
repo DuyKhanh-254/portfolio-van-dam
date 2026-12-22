@@ -1,4 +1,21 @@
 (() => {
+  /* sprite vẽ sẵn: tuyết/băng chỉ vẽ một lần rồi drawImage (rẻ hơn nhiều so với shadowBlur mỗi khung hình) */
+  const mkSprite = (size, draw) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); return c; };
+  window.__spr = {
+    dot: (rgb) => mkSprite(48, (g, s) => { const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); r.addColorStop(0, 'rgba(' + rgb + ',1)'); r.addColorStop(0.28, 'rgba(' + rgb + ',.85)'); r.addColorStop(0.5, 'rgba(160,205,255,.28)'); r.addColorStop(1, 'rgba(160,205,255,0)'); g.fillStyle = r; g.fillRect(0, 0, s, s); }),
+    crystal: (col) => mkSprite(96, (g, s) => {
+      const R = s * 0.36; g.translate(s / 2, s / 2); g.strokeStyle = col; g.lineWidth = 3.2; g.lineCap = 'round'; g.shadowColor = 'rgba(150,205,255,.95)'; g.shadowBlur = 10;
+      g.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = i * Math.PI / 3, x = Math.cos(a) * R, y = Math.sin(a) * R; g.moveTo(-x, -y); g.lineTo(x, y);
+        for (const k of [-1, 1]) { const bx = Math.cos(a) * R * 0.62 * k, by = Math.sin(a) * R * 0.62 * k; for (const t of [-0.5, 0.5]) { const b = a + t; g.moveTo(bx, by); g.lineTo(bx + Math.cos(b) * R * 0.3 * k, by + Math.sin(b) * R * 0.3 * k); } }
+      }
+      g.stroke();
+    }),
+  };
+})();
+
+(() => {
   const root = document.documentElement;
   root.classList.add('js');
   const reduceM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,6 +45,39 @@
     const ph = box.querySelector('.pdf__ph'); if (ph) ph.remove();
   });
 
+
+  /* ===== tàu hỏa: chọn toa để mở bài ===== */
+  const initTrain = () => {
+    const train = document.getElementById('train');
+    if (!train) return;
+    const toas = [...train.querySelectorAll('.toa')];
+    const panels = toas.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+    train.classList.add('is-arriving'); setTimeout(() => train.classList.remove('is-arriving'), 1900);
+    let cur = -1;
+    const select = (i, opts = {}) => {
+      if (i < 0 || i >= toas.length) return;
+      toas.forEach((t, k) => { const on = k === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; panels[k] && panels[k].classList.toggle('is-active', on); });
+      if (cur !== i) { train.classList.remove('is-chuff'); void train.offsetWidth; train.classList.add('is-chuff'); setTimeout(() => train.classList.remove('is-chuff'), 1800); }
+      cur = i;
+      toas[i].scrollIntoView({ behavior: reduceM ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+      if (opts.scroll) { const r = document.querySelector('.rail'); if (r) window.scrollTo({ top: r.getBoundingClientRect().top + scrollY - 70, behavior: reduceM ? 'auto' : 'smooth' }); }
+      try { history.replaceState(history.state, '', '#bai-' + (i + 1)); } catch (e) {}
+    };
+    toas.forEach((t, i) => {
+      t.addEventListener('click', () => select(i, { scroll: true }));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return; e.preventDefault(); const k = Math.max(0, Math.min(toas.length - 1, i + d)); select(k); toas[k].focus();
+      });
+    });
+    /* nút Toa trước / Toa sau trong từng bài */
+    document.querySelectorAll('.bai-panel a[href^="#bai-"]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault(); select(parseInt(a.getAttribute('href').slice(5), 10) - 1, { scroll: true });
+    }));
+    const m = /^#bai-(\d)$/.exec(location.hash);
+    select(m ? parseInt(m[1], 10) - 1 : 0);
+  };
+
   /* khởi tạo phần riêng của từng trang (chạy lại sau mỗi lần chuyển trang mà không tải lại web) */
   const initPage = () => {
     topbar = document.getElementById('top');
@@ -41,6 +91,7 @@
     sky = document.querySelector('[data-sky]');
     layers = sky ? [...sky.querySelectorAll('[data-p]')] : [];
     document.querySelectorAll('details.pdf').forEach(bindPdf);
+    initTrain();
     onScroll();
   };
   initPage();
@@ -92,18 +143,19 @@
   if (location.protocol !== 'file:') (window.requestIdleCallback || setTimeout)(() => ['index.html', 'gioi-thieu.html', 'du-an.html', 'tong-ket.html'].forEach((f) => { const u = new URL(f, location.href); if (u.pathname !== location.pathname) getPage(u).catch(() => {}); }));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ===== tuyết rơi ===== */
+  /* ===== tuyết rơi (lớp trước) ===== */
   const cv = document.getElementById('snow');
   if (cv) {
     const ctx = cv.getContext('2d');
     const K = reduce ? 0.5 : 1;                 // giảm chuyển động: tuyết ít hơn và rơi chậm hơn nhưng vẫn rơi
+    const spr = window.__spr.dot('255,255,255');
     let w = 0, h = 0, flakes = [], raf = 0;
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = innerWidth; h = innerHeight;
-      cv.width = w * dpr; cv.height = h * dpr;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.round(Math.min(130, Math.max(45, w / 11)) * (reduce ? 0.6 : 1));
+      const n = Math.round(Math.min(120, Math.max(40, w / 12)) * (reduce ? 0.6 : 1));
       flakes = Array.from({ length: n }, () => mk(true));
     };
     const mk = (anywhere) => ({
@@ -113,18 +165,17 @@
       a: 0.55 + Math.random() * 0.45,
     });
     const tick = () => {
+      raf = requestAnimationFrame(tick);
       ctx.clearRect(0, 0, w, h);
-      if (document.documentElement.classList.contains('no-snow')) { raf = requestAnimationFrame(tick); return; }
+      if (document.documentElement.classList.contains('no-snow')) return;
       for (const f of flakes) {
         f.s += 0.012 * K; f.y += f.v * K; f.x += Math.sin(f.s) * f.sw * K;
         if (f.y > h + 8 || f.x < -12 || f.x > w + 12) Object.assign(f, mk(false), { x: Math.random() * w });
-        ctx.beginPath();
-        ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
-        ctx.shadowColor = 'rgba(190,225,255,.9)'; ctx.shadowBlur = f.r * 2;
-        ctx.arc(f.x, f.y, f.r, 0, 6.283);
-        ctx.fill();
+        const d = f.r * 4.2;
+        ctx.globalAlpha = f.a;
+        ctx.drawImage(spr, f.x - d / 2, f.y - d / 2, d, d);
       }
-      raf = requestAnimationFrame(tick);
+      ctx.globalAlpha = 1;
     };
     size(); tick();
     addEventListener('resize', size);
@@ -219,10 +270,10 @@
       },
     });
   };
-  const s = document.createElement('script');
-  s.src = 'https://www.youtube.com/iframe_api';
-  s.async = true;
-  document.head.appendChild(s);
+  /* tải thư viện YouTube sau khi trang đã hiện xong để không tranh băng thông với ảnh, phông chữ */
+  const loadYT = () => { const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true; document.head.appendChild(s); };
+  const later = () => (window.requestIdleCallback ? requestIdleCallback(loadYT, { timeout: 2500 }) : setTimeout(loadYT, 1200));
+  if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
 })();
 
 /* ===== con trỏ bông tuyết + click giật nhẹ, rắc tuyết ===== */
@@ -260,26 +311,20 @@
   document.body.appendChild(fx);
   const c = fx.getContext('2d');
   let W = 0, H = 0, parts = [], run = false;
-  const resize = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; fx.width = W * d; fx.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
+  const resize = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; fx.width = W * d; fx.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
   resize(); addEventListener('resize', resize);
 
-  const flake = (x, y, r, rot, a) => {
-    c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = a;
-    c.strokeStyle = '#fff'; c.lineWidth = Math.max(1, r * 0.22); c.lineCap = 'round';
-    c.shadowColor = 'rgba(160,215,255,.95)'; c.shadowBlur = 6;
-    c.beginPath();
-    for (let i = 0; i < 3; i++) { const a2 = i * Math.PI / 3; c.moveTo(Math.cos(a2) * r, Math.sin(a2) * r); c.lineTo(-Math.cos(a2) * r, -Math.sin(a2) * r); }
-    c.stroke(); c.restore();
-  };
+  const dotS = window.__spr.dot('255,255,255'), iceS = window.__spr.crystal('#ffffff');
   const loop = () => {
     c.clearRect(0, 0, W, H);
     parts = parts.filter((p) => p.life > 0);
     for (const p of parts) {
       p.vy += 0.16; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= 1;
-      const a = Math.min(1, p.life / 28);
-      if (p.kind === 0) { c.beginPath(); c.fillStyle = 'rgba(255,255,255,' + a + ')'; c.shadowColor = 'rgba(160,215,255,.9)'; c.shadowBlur = 6; c.arc(p.x, p.y, p.r, 0, 6.283); c.fill(); }
-      else flake(p.x, p.y, p.r, p.rot, a);
+      c.globalAlpha = Math.min(1, p.life / 28);
+      if (p.kind === 0) { const d = p.r * 4.2; c.drawImage(dotS, p.x - d / 2, p.y - d / 2, d, d); }
+      else { const d = p.r * 5.5; c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.drawImage(iceS, -d / 2, -d / 2, d, d); c.restore(); }
     }
+    c.globalAlpha = 1;
     if (parts.length) requestAnimationFrame(loop); else { run = false; c.clearRect(0, 0, W, H); }
   };
   const burst = (x, y) => {
@@ -305,6 +350,7 @@
   cv.id = 'snowb'; cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
   const c = cv.getContext('2d');
+  const soft = window.__spr.dot('210,230,255'), ice = window.__spr.crystal('#d9ecff');
   let w = 0, h = 0, items = [], raf = 0;
   const mk = (any) => {
     const crystal = Math.random() < 0.38;
@@ -314,43 +360,30 @@
       rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.012, a: crystal ? 0.4 + Math.random() * 0.4 : 0.18 + Math.random() * 0.3 };
   };
   const size = () => {
-    const d = Math.min(devicePixelRatio || 1, 2);
-    w = innerWidth; h = innerHeight; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
-    const n = Math.round(Math.min(46, Math.max(16, w / 34)) * (RM ? 0.6 : 1));
+    const d = Math.min(devicePixelRatio || 1, 1.5);
+    w = innerWidth; h = innerHeight; cv.width = Math.round(w * d); cv.height = Math.round(h * d); c.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(40, Math.max(14, w / 38)) * (RM ? 0.6 : 1));
     items = Array.from({ length: n }, () => mk(true));
   };
-  const crystal = (p) => {
-    c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = p.a;
-    c.strokeStyle = '#d9ecff'; c.lineWidth = Math.max(1, p.r * 0.13); c.lineCap = 'round';
-    c.shadowColor = 'rgba(150,205,255,.9)'; c.shadowBlur = 8;
-    c.beginPath();
-    for (let i = 0; i < 3; i++) {
-      const a = i * Math.PI / 3, x = Math.cos(a) * p.r, y = Math.sin(a) * p.r;
-      c.moveTo(-x, -y); c.lineTo(x, y);
-      for (const k of [-1, 1]) { // nhánh con ở hai đầu
-        const bx = Math.cos(a) * p.r * 0.62 * k, by = Math.sin(a) * p.r * 0.62 * k;
-        for (const t of [-0.5, 0.5]) { const b = a + t; c.moveTo(bx, by); c.lineTo(bx + Math.cos(b) * p.r * 0.3 * k, by + Math.sin(b) * p.r * 0.3 * k); }
-      }
-    }
-    c.stroke(); c.restore();
-  };
   const tick = () => {
+    raf = requestAnimationFrame(tick);
     c.clearRect(0, 0, w, h);
-    if (document.documentElement.classList.contains('no-snow')) { raf = requestAnimationFrame(tick); return; }
+    if (document.documentElement.classList.contains('no-snow')) return;
     const K = RM ? 0.5 : 1;
     for (const p of items) {
       p.s += 0.006 * K; p.y += p.v * K; p.x += Math.sin(p.s) * p.sw * K; p.rot += p.vr * K;
       if (p.y > h + 24 || p.x < -30 || p.x > w + 30) Object.assign(p, mk(false));
-      if (p.crystal) crystal(p);
-      else { c.beginPath(); c.fillStyle = 'rgba(210,230,255,' + p.a + ')'; c.shadowColor = 'rgba(160,205,255,.8)'; c.shadowBlur = p.r * 2.2; c.arc(p.x, p.y, p.r, 0, 6.283); c.fill(); }
+      c.globalAlpha = p.a;
+      if (p.crystal) {
+        const d = p.r * 2.6; c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.drawImage(ice, -d / 2, -d / 2, d, d); c.restore();
+      } else { const d = p.r * 4.4; c.drawImage(soft, p.x - d / 2, p.y - d / 2, d, d); }
     }
-    raf = requestAnimationFrame(tick);
+    c.globalAlpha = 1;
   };
   size(); tick();
   addEventListener('resize', size);
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
 })();
-
 
 /* ===== nút bật/tắt tuyết ===== */
 (() => {
