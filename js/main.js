@@ -3,19 +3,8 @@
   root.classList.add('js');
   const reduceM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* thanh trên mờ dần khi cuộn */
-  const topbar = document.getElementById('top');
-  /* hiện dần các thẻ khi cuộn tới (thiệp giấy "bay lên") */
-  const rv = document.querySelectorAll('.rv');
-  if (!('IntersectionObserver' in window) || reduceM) rv.forEach((e) => e.classList.add('is-in'));
-  else {
-    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
-    rv.forEach((e) => io.observe(e));
-  }
-  /* parallax nhiều lớp cho cảnh trời đêm */
-  const sky = document.querySelector('[data-sky]');
-  const layers = sky ? [...sky.querySelectorAll('[data-p]')] : [];
-  let ticking = false;
+  let topbar = null, sky = null, layers = [], ticking = false;
+  let rvObserver = null;
   const onScroll = () => {
     const y = window.scrollY;
     if (topbar) topbar.classList.toggle('is-solid', y > 40);
@@ -23,7 +12,84 @@
     ticking = false;
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  onScroll();
+
+  /* chỉ tải PDF khi mở mục "Xem bản PDF" */
+  const bindPdf = (d) => d.addEventListener('toggle', () => {
+    const box = d.querySelector('[data-pdf]');
+    if (!d.open || !box || box.dataset.loaded) return;
+    box.dataset.loaded = '1';
+    const src = box.dataset.pdf;
+    const obj = document.createElement('object');
+    obj.type = 'application/pdf';
+    obj.data = src + '#toolbar=1&navpanes=0&view=FitH';
+    obj.setAttribute('aria-label', box.dataset.title || 'Báo cáo PDF');
+    obj.innerHTML = '<div class="pdf__fb"><p>Trình duyệt không hiển thị được PDF ngay trên trang.</p><a class="pill" href="' + src + '" target="_blank" rel="noopener">Mở bản PDF</a></div>';
+    box.appendChild(obj);
+    const ph = box.querySelector('.pdf__ph'); if (ph) ph.remove();
+  });
+
+  /* khởi tạo phần riêng của từng trang (chạy lại sau mỗi lần chuyển trang mà không tải lại web) */
+  const initPage = () => {
+    topbar = document.getElementById('top');
+    const rv = document.querySelectorAll('.rv');
+    if (rvObserver) rvObserver.disconnect();
+    if (!('IntersectionObserver' in window) || reduceM) rv.forEach((e) => e.classList.add('is-in'));
+    else {
+      rvObserver = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); rvObserver.unobserve(en.target); } }), { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+      rv.forEach((e) => rvObserver.observe(e));
+    }
+    sky = document.querySelector('[data-sky]');
+    layers = sky ? [...sky.querySelectorAll('[data-p]')] : [];
+    document.querySelectorAll('details.pdf').forEach(bindPdf);
+    onScroll();
+  };
+  initPage();
+
+  /* ===== chuyển trang không tải lại: nhạc nền chạy liền mạch ===== */
+  const KEEP = ['music', 'snow', 'snowb', 'fx', 'gate'];
+  const cache = new Map();
+  const norm = (u) => u.origin + u.pathname + u.search;
+  const getPage = (u) => {
+    const k = norm(u);
+    if (!cache.has(k)) cache.set(k, fetch(k, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).catch((e) => { cache.delete(k); throw e; }));
+    return cache.get(k);
+  };
+  const isPage = (a) => {
+    if (!a || a.target === '_blank' || a.hasAttribute('download')) return null;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || location.protocol === 'file:') return null;
+    if (!/(^|\/)(index|du-an|tong-ket)\.html$|\/$/.test(u.pathname)) return null;
+    return u;
+  };
+  const swap = async (u, push) => {
+    let html;
+    try { html = await getPage(u); } catch (e) { location.href = u.href; return; }
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const ids = (n) => n.id && KEEP.includes(n.id);
+    [...document.body.children].forEach((n) => { if (ids(n) || n.tagName === 'SCRIPT' || n.classList.contains('cur')) return; n.remove(); });
+    const anchor = document.getElementById('music');
+    [...doc.body.children].forEach((n) => { if (ids(n) || n.tagName === 'SCRIPT') return; document.body.insertBefore(document.importNode(n, true), anchor); });
+    document.title = doc.title;
+    if (push) history.pushState({}, '', u.href);
+    const t = u.hash && document.getElementById(decodeURIComponent(u.hash.slice(1)));
+    window.scrollTo({ top: t ? t.getBoundingClientRect().top + scrollY - 80 : 0, behavior: 'instant' });
+    initPage();
+    document.dispatchEvent(new Event('pagechange'));
+  };
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    const u = isPage(a);
+    if (!u) return;
+    if (u.pathname === location.pathname && u.search === location.search) return;   // cùng trang: để trình duyệt tự cuộn tới mục
+    e.preventDefault();
+    swap(u, true);
+  });
+  addEventListener('popstate', () => swap(new URL(location.href), false));
+  const warm = (e) => { const u = isPage(e.target.closest && e.target.closest('a[href]')); if (u && u.pathname !== location.pathname) getPage(u).catch(() => {}); };
+  document.addEventListener('pointerover', warm, { passive: true });
+  document.addEventListener('touchstart', warm, { passive: true });
+  if (location.protocol !== 'file:') (window.requestIdleCallback || setTimeout)(() => ['index.html', 'du-an.html', 'tong-ket.html'].forEach((f) => { const u = new URL(f, location.href); if (u.pathname !== location.pathname) getPage(u).catch(() => {}); }));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ===== tuyết rơi ===== */
@@ -62,23 +128,6 @@
     addEventListener('resize', size);
     document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
   } else if (cv) { cv.remove(); }
-
-  /* ===== chỉ tải PDF khi mở mục "Xem bản PDF" ===== */
-  document.querySelectorAll('details.pdf').forEach((d) => {
-    d.addEventListener('toggle', () => {
-      const box = d.querySelector('[data-pdf]');
-      if (!d.open || !box || box.dataset.loaded) return;
-      box.dataset.loaded = '1';
-      const src = box.dataset.pdf;
-      const obj = document.createElement('object');
-      obj.type = 'application/pdf';
-      obj.data = src + '#toolbar=1&navpanes=0&view=FitH';
-      obj.setAttribute('aria-label', box.dataset.title || 'Báo cáo PDF');
-      obj.innerHTML = '<div class="pdf__fb"><p>Trình duyệt không hiển thị được PDF ngay trên trang.</p><a class="btn btn--red" href="' + src + '" target="_blank" rel="noopener">Mở bản PDF</a></div>';
-      box.appendChild(obj);
-      const ph = box.querySelector('.pdf__ph'); if (ph) ph.remove();
-    });
-  });
 
   /* ===== nhạc nền Giáng sinh (YouTube nhúng, nhớ vị trí khi chuyển trang) ===== */
   const VID = 'cTCAR86p5fM';
